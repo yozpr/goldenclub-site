@@ -624,9 +624,13 @@ a {
   list-style: none;
   display: grid;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   color: #d4d4d4;
   flex: 1;
+}
+
+.p2-nowrap {
+  white-space: nowrap;
 }
 
 .p2-tax-note {
