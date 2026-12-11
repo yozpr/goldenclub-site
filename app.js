@@ -214,6 +214,14 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
     const header = document.querySelector('.p2-header');
     window.addEventListener('scroll', () => header && header.classList.toggle('scrolled', window.scrollY > 20), { passive: true });
 
+    document.querySelectorAll('.p2-brand').forEach((brand) => {
+      brand.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeMobileNav();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
     const toggle = document.getElementById('navToggle');
     const nav = document.getElementById('mainNav');
     if (toggle && nav) {
