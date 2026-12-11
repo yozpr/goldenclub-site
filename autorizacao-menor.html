@@ -681,10 +681,22 @@
       return out;
     }
 
-    function showShareFeedback(msg) {
+    function showShareFeedback(msg, linkUrl = '', linkLabel = '') {
       const box = document.getElementById('shareFeedback');
       if (!box) return;
       box.textContent = msg;
+      if (linkUrl && linkLabel) {
+        const space = document.createTextNode(' ');
+        const a = document.createElement('a');
+        a.href = linkUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.textDecoration = 'underline';
+        a.style.fontWeight = '800';
+        a.textContent = linkLabel;
+        box.appendChild(space);
+        box.appendChild(a);
+      }
       box.hidden = false;
     }
 
@@ -692,7 +704,9 @@
       const link = document.createElement('a');
       link.download = filename;
       link.href = outCanvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      link.remove();
     }
 
     async function handleAttachShare(channel) {
@@ -708,34 +722,38 @@
 
       const outCanvas = buildDocumentCanvas();
       const filename = 'autorizacao-menor-goldenclub.png';
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-      const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/png'));
-      const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
-
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: 'Autorização de Menor — Golden Club Ílhavo',
-            text,
-            files: [file]
-          });
-          showShareFeedback('Documento partilhado com sucesso.');
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
+      if (isMobile && navigator.canShare) {
+        const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/png'));
+        const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+        if (file && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: 'Autorização de Menor — Golden Club Ílhavo',
+              text,
+              files: [file]
+            });
+            showShareFeedback('Documento partilhado com sucesso.');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
         }
       }
 
+      // Synchronous download + open so Safari/Chrome on macOS/Windows never block the popup
       downloadCanvasPng(outCanvas, filename);
       if (channel === 'email') {
         const subject = encodeURIComponent(`Autorização de Menor — ${d.minorName}`);
         const body = encodeURIComponent(`${text}\n\n(Anexe o ficheiro "${filename}" que acabou de ser descarregado.)`);
-        window.location.href = `mailto:geral@goldenclub.pt?subject=${subject}&body=${body}`;
-        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Anexe-o no e-mail que acabou de abrir.`);
+        const mailUrl = `mailto:geral@goldenclub.pt?subject=${subject}&body=${body}`;
+        window.location.href = mailUrl;
+        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Anexe-o no e-mail.`, mailUrl, 'Abrir E-mail →');
       } else {
         const waUrl = `https://wa.me/351963015748?text=${encodeURIComponent(text)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Pode anexá-lo na conversa do WhatsApp que abriu.`);
+        showShareFeedback(`O ficheiro "${filename}" foi descarregado para anexar no WhatsApp.`, waUrl, 'Abrir WhatsApp →');
       }
     }
 
