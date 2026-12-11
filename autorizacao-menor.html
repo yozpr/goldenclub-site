@@ -700,13 +700,66 @@
       box.hidden = false;
     }
 
-    function downloadCanvasPng(outCanvas, filename) {
+    function canvasToA4PdfBlob(outCanvas) {
+      const dataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
+      const bin = atob(dataUrl.split(',')[1]);
+      const jpegBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [];
+      let pos = 0;
+
+      function pushStr(s) {
+        const b = enc.encode(s);
+        chunks.push(b);
+        pos += b.length;
+      }
+      function pushBytes(b) {
+        chunks.push(b);
+        pos += b.length;
+      }
+
+      pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+      offsets.push(pos);
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      offsets.push(pos);
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+      offsets.push(pos);
+      pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+
+      offsets.push(pos);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${outCanvas.width} /Height ${outCanvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      pushBytes(jpegBytes);
+      pushStr('\nendstream\nendobj\n');
+
+      const contentStream = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+      offsets.push(pos);
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+      const xrefPos = pos;
+      pushStr(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`);
+      for (const off of offsets) {
+        pushStr(String(off).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    function downloadPdfBlob(pdfBlob, filename) {
+      const url = URL.createObjectURL(pdfBlob);
       const link = document.createElement('a');
       link.download = filename;
-      link.href = outCanvas.toDataURL('image/png');
+      link.href = url;
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
     async function handleAttachShare(channel) {
@@ -721,20 +774,20 @@
       ].join('\n');
 
       const outCanvas = buildDocumentCanvas();
-      const filename = 'autorizacao-menor-goldenclub.png';
+      const filename = 'autorizacao-menor-goldenclub.pdf';
+      const pdfBlob = canvasToA4PdfBlob(outCanvas);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
       if (isMobile && navigator.canShare) {
-        const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/png'));
-        const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
-        if (file && navigator.canShare({ files: [file] })) {
+        const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
-              title: 'Autorização de Menor — Golden Club Ílhavo',
+              title: 'Autorização de Menor (A4 PDF) — Golden Club Ílhavo',
               text,
               files: [file]
             });
-            showShareFeedback('Documento partilhado com sucesso.');
+            showShareFeedback('PDF A4 partilhado com sucesso.');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
@@ -742,18 +795,18 @@
         }
       }
 
-      // Synchronous download + open so Safari/Chrome on macOS/Windows never block the popup
-      downloadCanvasPng(outCanvas, filename);
+      // Synchronous PDF download + open so Safari/Chrome on macOS/Windows never block the popup
+      downloadPdfBlob(pdfBlob, filename);
       if (channel === 'email') {
         const subject = encodeURIComponent(`Autorização de Menor — ${d.minorName}`);
-        const body = encodeURIComponent(`${text}\n\n(Anexe o ficheiro "${filename}" que acabou de ser descarregado.)`);
+        const body = encodeURIComponent(`${text}\n\n(Anexe o ficheiro PDF "${filename}" que acabou de ser descarregado.)`);
         const mailUrl = `mailto:geral@goldenclub.pt?subject=${subject}&body=${body}`;
         window.location.href = mailUrl;
-        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Anexe-o no e-mail.`, mailUrl, 'Abrir E-mail →');
+        showShareFeedback(`O PDF A4 "${filename}" foi descarregado. Anexe-o no e-mail.`, mailUrl, 'Abrir E-mail →');
       } else {
         const waUrl = `https://wa.me/351963015748?text=${encodeURIComponent(text)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showShareFeedback(`O ficheiro "${filename}" foi descarregado para anexar no WhatsApp.`, waUrl, 'Abrir WhatsApp →');
+        showShareFeedback(`O PDF A4 "${filename}" foi descarregado — arraste-o/anexe-o na conversa do WhatsApp.`, waUrl, 'Abrir WhatsApp →');
       }
     }
 
