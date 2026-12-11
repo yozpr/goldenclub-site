@@ -70,12 +70,12 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 74px;
+  min-height: 86px;
   gap: 16px;
 }
 
 .p2-logo {
-  height: 42px;
+  height: 64px;
   width: auto;
   display: block;
 }
@@ -714,7 +714,7 @@ a {
 }
 
 .p2-footer-logo {
-  height: 34px;
+  height: 48px;
   width: auto;
 }
 
@@ -876,13 +876,21 @@ a {
     display: flex;
   }
 
+  .p2-header-inner {
+    min-height: 72px;
+  }
+
+  .p2-logo {
+    height: 50px;
+  }
+
   .p2-nav {
     display: none;
     position: absolute;
-    top: 74px;
+    top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100dvh - 74px);
+    max-height: calc(100dvh - 72px);
     overflow-y: auto;
     background: var(--dark);
     border-bottom: 1px solid var(--border-dark);
