@@ -185,7 +185,7 @@ function openTrialModal(interest) {
 }
 
 function buildContactLinks(name, phone, email, interest, minorInfo = '') {
-  const msg = `Olá Golden Club Ílhavo! O meu nome é ${name} (${phone} / ${email}) e gostaria de agendar: ${interest}.${minorInfo}`;
+  const msg = `Olá Golden Club! O meu nome é ${name} (${phone}/ ${email}) e gostaria de agendar: ${interest}.${minorInfo}`;
   const whatsappUrl = `https://wa.me/351963015748?text=${encodeURIComponent(msg)}`;
   const mailtoUrl = `mailto:geral@goldenclub.pt?subject=${encodeURIComponent('Pedido via Site: ' + interest)}&body=${encodeURIComponent(msg)}`;
   return { whatsappUrl, mailtoUrl };
