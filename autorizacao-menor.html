@@ -607,77 +607,126 @@
       c.fillStyle = '#ffffff';
       c.fillRect(0, 0, out.width, out.height);
       c.fillStyle = '#f1bd15';
-      c.fillRect(0, 0, out.width, 16);
+      c.fillRect(0, 0, out.width, 18);
 
+      // Header
       c.fillStyle = '#111111';
       c.font = 'bold 34px Montserrat, Arial, sans-serif';
-      c.fillText('GOLDEN CLUB — HEALTHCLUB & SPA', 70, 90);
+      c.fillText('GOLDEN CLUB — HEALTHCLUB & SPA', 70, 92);
       c.fillStyle = '#555555';
       c.font = '20px Montserrat, Arial, sans-serif';
-      c.fillText('Av. Mário Sacramento, 113 · 3830-052 Ílhavo · Tel: 234 329 866 / 963 015 748', 70, 126);
+      c.fillText('Av. Mário Sacramento, 113 · 3830-052 Ílhavo · Tel: 234 329 866 / 963 015 748 · geral@goldenclub.pt', 70, 128);
 
+      // Title banner
       c.fillStyle = '#111111';
-      c.fillRect(70, 160, out.width - 140, 88);
+      c.fillRect(70, 160, out.width - 140, 96);
       c.fillStyle = '#f1bd15';
-      c.fillRect(70, 160, 10, 88);
+      c.fillRect(70, 160, 10, 96);
       c.font = 'bold 18px Montserrat, Arial, sans-serif';
-      c.fillText('APENAS VÁLIDO PARA PASSE 1 DIA GRÁTIS (EXCLUSIVO GINÁSIO)', 98, 194);
+      c.fillText('APENAS VÁLIDO PARA PASSE 1 DIA GRÁTIS (EXCLUSIVO GINÁSIO — SEM SPA)', 98, 196);
       c.fillStyle = '#ffffff';
       c.font = 'bold 26px Montserrat, Arial, sans-serif';
-      c.fillText('AUTORIZAÇÃO DO ENCARREGADO DE EDUCAÇÃO', 98, 230);
+      c.fillText('AUTORIZAÇÃO DO ENCARREGADO DE EDUCAÇÃO (MENORES DE 18 ANOS)', 98, 234);
 
-      let y = 305;
+      let y = 306;
       function drawSection(title, rows) {
         c.fillStyle = '#111111';
         c.font = 'bold 22px Montserrat, Arial, sans-serif';
         c.fillText(title, 70, y);
         c.fillStyle = '#f1bd15';
         c.fillRect(70, y + 10, out.width - 140, 3);
-        y += 48;
-        c.font = '22px Montserrat, Arial, sans-serif';
+        y += 46;
+        c.font = '21px Montserrat, Arial, sans-serif';
         rows.forEach(([label, val]) => {
           c.fillStyle = '#555555';
           c.fillText(label + ':', 70, y);
           c.fillStyle = '#111111';
-          c.fillText(String(val), 390, y);
-          y += 40;
+          c.fillText(String(val), 400, y);
+          y += 38;
         });
-        y += 22;
+        y += 20;
+      }
+
+      function drawWrappedText(text, x, startY, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let currY = startY;
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line + words[i] + ' ';
+          if (c.measureText(testLine).width > maxWidth && i > 0) {
+            c.fillText(line.trim(), x, currY);
+            line = words[i] + ' ';
+            currY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line.trim()) {
+          c.fillText(line.trim(), x, currY);
+          currY += lineHeight;
+        }
+        return currY;
       }
 
       drawSection('1. IDENTIFICAÇÃO DO PRATICANTE (MENOR)', [
-        ['Nome do Menor', d.minorName],
+        ['Nome Completo', d.minorName],
         ['Data de Nascimento', d.minorBirth],
-        ['CC / NIF', d.minorId],
+        ['Cartão de Cidadão / NIF', d.minorId],
         ['Atividade Autorizada', d.activity]
       ]);
 
       drawSection('2. IDENTIFICAÇÃO DO ENCARREGADO DE EDUCAÇÃO', [
-        ['Encarregado', d.guardianName],
-        ['Parentesco', d.guardianKin],
-        ['CC / NIF', d.guardianId],
+        ['Nome Completo', d.guardianName],
+        ['Grau de Parentesco', d.guardianKin],
+        ['Cartão de Cidadão / NIF', d.guardianId],
         ['Telemóvel / WhatsApp', d.guardianPhone],
         ['E-mail', d.guardianEmail]
       ]);
 
-      drawSection('3. DECLARAÇÃO DE AUTORIZAÇÃO', [
-        ['Sem contraindicação médica', d.healthOk],
-        ['Consentimento RGPD', d.rgpdOk],
-        ['Data', d.signDate]
-      ]);
+      c.fillStyle = '#111111';
+      c.font = 'bold 22px Montserrat, Arial, sans-serif';
+      c.fillText('3. DECLARAÇÃO DE AUTORIZAÇÃO E RESPONSABILIDADE', 70, y);
+      c.fillStyle = '#f1bd15';
+      c.fillRect(70, y + 10, out.width - 140, 3);
+      y += 42;
+
+      c.fillStyle = '#222222';
+      c.font = '19px Montserrat, Arial, sans-serif';
+      const decl = 'Na qualidade de Encarregado(a) de Educação do menor acima identificado, autorizo a sua participação na oferta de 1 Dia Grátis (exclusivo para ginásio — não inclui SPA: piscina, banho turco, sauna e hidromassagem) nas instalações do Golden Club — Healthclub & SPA, em Ílhavo, comprometendo-me a que o mesmo cumpra as normas internas de funcionamento e segurança do clube.';
+      y = drawWrappedText(decl, 70, y, out.width - 140, 28);
+      y += 14;
+
+      c.font = 'bold 20px Montserrat, Arial, sans-serif';
+      c.fillStyle = '#111111';
+      c.fillText(`[${d.healthOk === 'Sim' ? '✓' : ' '}] Sem contraindicação médica para a prática de atividade física`, 70, y);
+      y += 34;
+      c.fillText(`[${d.rgpdOk === 'Sim' ? '✓' : ' '}] Autorizo o tratamento dos dados exclusivamente para esta visita (RGPD)`, 70, y);
+      y += 46;
 
       c.fillStyle = '#111111';
       c.font = 'bold 22px Montserrat, Arial, sans-serif';
-      c.fillText('4. ASSINATURA DO ENCARREGADO DE EDUCAÇÃO', 70, y);
-      y += 20;
+      c.fillText('4. DATA E ASSINATURA DO ENCARREGADO DE EDUCAÇÃO', 70, y);
+      c.fillStyle = '#f1bd15';
+      c.fillRect(70, y + 10, out.width - 140, 3);
+      y += 30;
+
       c.strokeStyle = '#999999';
       c.lineWidth = 2;
-      c.strokeRect(70, y, 620, 200);
-      c.drawImage(canvas, 80, y + 10, 600, 180);
+      c.strokeRect(70, y, 640, 190);
+      if (canvas.width > 0 && canvas.height > 0) {
+        c.drawImage(canvas, 80, y + 10, 620, 170);
+      }
+
+      c.fillStyle = '#555555';
+      c.font = 'bold 18px Montserrat, Arial, sans-serif';
+      c.fillText('ÍLHAVO, DATA:', 750, y + 50);
+      c.fillStyle = '#111111';
+      c.font = '24px Montserrat, Arial, sans-serif';
+      c.fillText(d.signDate || '____/____/______', 750, y + 88);
 
       c.fillStyle = '#666666';
       c.font = '18px Montserrat, Arial, sans-serif';
-      c.fillText('Golden Club Healthclub & SPA · www.goldenclub.pt · geral@goldenclub.pt', 70, 1690);
+      c.fillText('Golden Club Healthclub & SPA · www.goldenclub.pt · Documento válido mediante apresentação na receção.', 70, 1690);
       return out;
     }
 
@@ -798,15 +847,16 @@
       // Synchronous PDF download + open so Safari/Chrome on macOS/Windows never block the popup
       downloadPdfBlob(pdfBlob, filename);
       if (channel === 'email') {
-        const subject = encodeURIComponent(`Autorização de Menor — ${d.minorName}`);
-        const body = encodeURIComponent(`${text}\n\n(Anexe o ficheiro PDF "${filename}" que acabou de ser descarregado.)`);
+        const subject = encodeURIComponent(`Autorização de Menor (A4) — ${d.minorName}`);
+        const body = encodeURIComponent(`${text}\n\n(Segue em anexo o comprovativo A4 "${filename}" que acabou de ser descarregado.)`);
         const mailUrl = `mailto:geral@goldenclub.pt?subject=${subject}&body=${body}`;
-        window.location.href = mailUrl;
-        showShareFeedback(`O PDF A4 "${filename}" foi descarregado. Anexe-o no e-mail.`, mailUrl, 'Abrir E-mail →');
+        setTimeout(() => { window.location.href = mailUrl; }, 300);
+        showShareFeedback(`Comprovativo A4 "${filename}" descarregado! Anexe-o no e-mail que abriu (no computador os browsers não anexam ficheiros automaticamente por segurança).`, mailUrl, 'Abrir E-mail →');
       } else {
-        const waUrl = `https://wa.me/351963015748?text=${encodeURIComponent(text)}`;
+        const waText = `${text}\n\n(Segue em anexo o comprovativo A4 em PDF para impressão.)`;
+        const waUrl = `https://wa.me/351963015748?text=${encodeURIComponent(waText)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showShareFeedback(`O PDF A4 "${filename}" foi descarregado — arraste-o/anexe-o na conversa do WhatsApp.`, waUrl, 'Abrir WhatsApp →');
+        showShareFeedback(`Comprovativo A4 "${filename}" descarregado! Arraste/anexe o PDF na conversa do WhatsApp que abriu (no computador os browsers não anexam ficheiros automaticamente via link).`, waUrl, 'Abrir WhatsApp →');
       }
     }
 
