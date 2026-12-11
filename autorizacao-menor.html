@@ -75,13 +75,39 @@
       border-color: var(--border);
     }
 
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .share-feedback {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      padding: 10px 14px;
+      background: #fff8db;
+      border-left: 4px solid var(--gold);
+      color: var(--dark);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .share-feedback[hidden] {
+      display: none;
+    }
+
     .sheet {
-      max-width: 820px;
+      max-width: 210mm;
       margin: 0 auto;
       background: #fff;
       border-top: 6px solid var(--gold);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-      padding: 36px 40px;
+      padding: 28px 34px;
     }
 
     .doc-header {
@@ -174,6 +200,14 @@
       font-family: inherit;
       font-size: 0.88rem;
       color: var(--dark);
+    }
+
+    input[readonly] {
+      background: #efefef;
+      color: #222;
+      font-weight: 700;
+      border-color: #cfcfcf;
+      cursor: not-allowed;
     }
 
     .declaration-box {
@@ -274,18 +308,86 @@
       }
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
     @media print {
+      html,
       body {
+        width: 100%;
         background: #fff;
         padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .no-print {
         display: none !important;
       }
       .sheet {
         box-shadow: none;
-        padding: 16px 20px;
+        padding: 4mm 6mm;
         max-width: 100%;
+        border-top: 4px solid var(--gold);
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .doc-header {
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .doc-logo {
+        height: 36px;
+      }
+      .doc-title {
+        padding: 10px 14px;
+        margin-bottom: 12px;
+      }
+      .doc-title h1 {
+        font-size: 1.05rem;
+      }
+      .doc-section {
+        margin-bottom: 12px;
+      }
+      .doc-section h2 {
+        font-size: 0.78rem;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .fields-grid {
+        gap: 7px 12px;
+      }
+      label {
+        font-size: 0.68rem;
+        margin-bottom: 2px;
+      }
+      input[type="text"],
+      input[type="date"],
+      input[type="tel"],
+      input[type="email"] {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+      }
+      .declaration-box {
+        padding: 10px 12px;
+        font-size: 0.76rem;
+        gap: 6px;
+      }
+      .check-row {
+        font-size: 0.75rem;
+      }
+      .signature-area {
+        margin-top: 6px;
+      }
+      canvas#signatureCanvas {
+        height: 82px;
+      }
+      .doc-footer {
+        margin-top: 12px;
+        padding-top: 8px;
+        font-size: 0.68rem;
       }
     }
   </style>
@@ -293,10 +395,13 @@
 <body>
   <div class="toolbar no-print">
     <a href="index.html" class="btn btn-outline">← Voltar ao Site</a>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div class="toolbar-actions">
       <button type="button" class="btn btn-dark" onclick="window.print()">Imprimir / Guardar PDF</button>
+      <button type="button" class="btn btn-gold" id="attachEmailBtn">Anexar ao E-mail</button>
+      <button type="button" class="btn btn-whatsapp" id="attachWhatsappBtn">Anexar ao WhatsApp</button>
     </div>
   </div>
+  <div id="shareFeedback" class="share-feedback no-print" hidden role="status"></div>
 
   <main class="sheet">
     <header class="doc-header">
@@ -309,7 +414,7 @@
     </header>
 
     <div class="doc-title">
-      <small>Oferta 1 Dia Grátis / Aula Experimental</small>
+      <small>Apenas Válido para Passe 1 Dia Grátis (Exclusivo Ginásio)</small>
       <h1>Autorização do Encarregado de Educação (Menores de 18 Anos)</h1>
     </div>
 
@@ -329,8 +434,8 @@
           <input type="text" id="minorId" placeholder="Nº de identificação" />
         </div>
         <div class="field-full">
-          <label for="minorActivity">Atividade / Modalidade de Ginásio a Experimentar</label>
-          <input type="text" id="minorActivity" placeholder="Ex: Sala de Musculação / Aulas de Grupo" />
+          <label for="minorActivity">Atividade / Oferta Autorizada (Bloqueado)</label>
+          <input type="text" id="minorActivity" value="Passe 1 Dia Grátis (Exclusivo Ginásio — Sem SPA)" readonly aria-readonly="true" tabindex="-1" />
         </div>
       </div>
     </section>
@@ -408,7 +513,6 @@
     // Pre-fill from URL query parameters if opened from the main site modal
     const params = new URLSearchParams(window.location.search);
     if (params.get('menor')) document.getElementById('minorName').value = params.get('menor');
-    if (params.get('atividade')) document.getElementById('minorActivity').value = params.get('atividade');
     if (params.get('encarregado')) document.getElementById('guardianName').value = params.get('encarregado');
     if (params.get('telemovel')) document.getElementById('guardianPhone').value = params.get('telemovel');
     if (params.get('email')) document.getElementById('guardianEmail').value = params.get('email');
@@ -472,6 +576,171 @@
     document.getElementById('clearSigBtn').addEventListener('click', () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
+
+    function getFormSummary() {
+      const minorName = document.getElementById('minorName').value.trim() || '(não preenchido)';
+      const minorBirth = document.getElementById('minorBirth').value || '(não preenchido)';
+      const minorId = document.getElementById('minorId').value.trim() || '(não preenchido)';
+      const activity = document.getElementById('minorActivity').value;
+      const guardianName = document.getElementById('guardianName').value.trim() || '(não preenchido)';
+      const guardianKin = document.getElementById('guardianKin').value.trim() || '(não preenchido)';
+      const guardianId = document.getElementById('guardianId').value.trim() || '(não preenchido)';
+      const guardianPhone = document.getElementById('guardianPhone').value.trim() || '(não preenchido)';
+      const guardianEmail = document.getElementById('guardianEmail').value.trim() || '(não preenchido)';
+      const signDate = document.getElementById('signDate').value || '';
+      const healthOk = document.getElementById('healthConfirm').checked ? 'Sim' : 'Não';
+      const rgpdOk = document.getElementById('rgpdConfirm').checked ? 'Sim' : 'Não';
+      return {
+        minorName, minorBirth, minorId, activity,
+        guardianName, guardianKin, guardianId, guardianPhone, guardianEmail,
+        signDate, healthOk, rgpdOk
+      };
+    }
+
+    function buildDocumentCanvas() {
+      const d = getFormSummary();
+      const out = document.createElement('canvas');
+      out.width = 1240;
+      out.height = 1754; // A4 @ 150 DPI
+      const c = out.getContext('2d');
+
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, out.width, out.height);
+      c.fillStyle = '#f1bd15';
+      c.fillRect(0, 0, out.width, 16);
+
+      c.fillStyle = '#111111';
+      c.font = 'bold 34px Montserrat, Arial, sans-serif';
+      c.fillText('GOLDEN CLUB — HEALTHCLUB & SPA', 70, 90);
+      c.fillStyle = '#555555';
+      c.font = '20px Montserrat, Arial, sans-serif';
+      c.fillText('Av. Mário Sacramento, 113 · 3830-052 Ílhavo · Tel: 234 329 866 / 963 015 748', 70, 126);
+
+      c.fillStyle = '#111111';
+      c.fillRect(70, 160, out.width - 140, 88);
+      c.fillStyle = '#f1bd15';
+      c.fillRect(70, 160, 10, 88);
+      c.font = 'bold 18px Montserrat, Arial, sans-serif';
+      c.fillText('APENAS VÁLIDO PARA PASSE 1 DIA GRÁTIS (EXCLUSIVO GINÁSIO)', 98, 194);
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 26px Montserrat, Arial, sans-serif';
+      c.fillText('AUTORIZAÇÃO DO ENCARREGADO DE EDUCAÇÃO', 98, 230);
+
+      let y = 305;
+      function drawSection(title, rows) {
+        c.fillStyle = '#111111';
+        c.font = 'bold 22px Montserrat, Arial, sans-serif';
+        c.fillText(title, 70, y);
+        c.fillStyle = '#f1bd15';
+        c.fillRect(70, y + 10, out.width - 140, 3);
+        y += 48;
+        c.font = '22px Montserrat, Arial, sans-serif';
+        rows.forEach(([label, val]) => {
+          c.fillStyle = '#555555';
+          c.fillText(label + ':', 70, y);
+          c.fillStyle = '#111111';
+          c.fillText(String(val), 390, y);
+          y += 40;
+        });
+        y += 22;
+      }
+
+      drawSection('1. IDENTIFICAÇÃO DO PRATICANTE (MENOR)', [
+        ['Nome do Menor', d.minorName],
+        ['Data de Nascimento', d.minorBirth],
+        ['CC / NIF', d.minorId],
+        ['Atividade Autorizada', d.activity]
+      ]);
+
+      drawSection('2. IDENTIFICAÇÃO DO ENCARREGADO DE EDUCAÇÃO', [
+        ['Encarregado', d.guardianName],
+        ['Parentesco', d.guardianKin],
+        ['CC / NIF', d.guardianId],
+        ['Telemóvel / WhatsApp', d.guardianPhone],
+        ['E-mail', d.guardianEmail]
+      ]);
+
+      drawSection('3. DECLARAÇÃO DE AUTORIZAÇÃO', [
+        ['Sem contraindicação médica', d.healthOk],
+        ['Consentimento RGPD', d.rgpdOk],
+        ['Data', d.signDate]
+      ]);
+
+      c.fillStyle = '#111111';
+      c.font = 'bold 22px Montserrat, Arial, sans-serif';
+      c.fillText('4. ASSINATURA DO ENCARREGADO DE EDUCAÇÃO', 70, y);
+      y += 20;
+      c.strokeStyle = '#999999';
+      c.lineWidth = 2;
+      c.strokeRect(70, y, 620, 200);
+      c.drawImage(canvas, 80, y + 10, 600, 180);
+
+      c.fillStyle = '#666666';
+      c.font = '18px Montserrat, Arial, sans-serif';
+      c.fillText('Golden Club Healthclub & SPA · www.goldenclub.pt · geral@goldenclub.pt', 70, 1690);
+      return out;
+    }
+
+    function showShareFeedback(msg) {
+      const box = document.getElementById('shareFeedback');
+      if (!box) return;
+      box.textContent = msg;
+      box.hidden = false;
+    }
+
+    function downloadCanvasPng(outCanvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function handleAttachShare(channel) {
+      const d = getFormSummary();
+      const text = [
+        `Autorização de Encarregado de Educação — Golden Club Ílhavo`,
+        `Menor: ${d.minorName} (Nasc.: ${d.minorBirth} · CC/NIF: ${d.minorId})`,
+        `Atividade: ${d.activity}`,
+        `Encarregado: ${d.guardianName} (${d.guardianKin} · CC/NIF: ${d.guardianId})`,
+        `Contacto: ${d.guardianPhone} / ${d.guardianEmail}`,
+        `Data: ${d.signDate}`
+      ].join('\n');
+
+      const outCanvas = buildDocumentCanvas();
+      const filename = 'autorizacao-menor-goldenclub.png';
+
+      const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/png'));
+      const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'Autorização de Menor — Golden Club Ílhavo',
+            text,
+            files: [file]
+          });
+          showShareFeedback('Documento partilhado com sucesso.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      downloadCanvasPng(outCanvas, filename);
+      if (channel === 'email') {
+        const subject = encodeURIComponent(`Autorização de Menor — ${d.minorName}`);
+        const body = encodeURIComponent(`${text}\n\n(Anexe o ficheiro "${filename}" que acabou de ser descarregado.)`);
+        window.location.href = `mailto:geral@goldenclub.pt?subject=${subject}&body=${body}`;
+        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Anexe-o no e-mail que acabou de abrir.`);
+      } else {
+        const waUrl = `https://wa.me/351963015748?text=${encodeURIComponent(text)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        showShareFeedback(`O ficheiro "${filename}" foi descarregado. Pode anexá-lo na conversa do WhatsApp que abriu.`);
+      }
+    }
+
+    document.getElementById('attachEmailBtn').addEventListener('click', () => handleAttachShare('email'));
+    document.getElementById('attachWhatsappBtn').addEventListener('click', () => handleAttachShare('whatsapp'));
   </script>
 </body>
 </html>
