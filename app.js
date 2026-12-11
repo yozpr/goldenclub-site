@@ -145,6 +145,24 @@ function closeTrialModal() {
   document.body.classList.remove('modal-open');
 }
 
+function updateMinorOptionVisibility() {
+  const select = document.getElementById('trialInterest');
+  const minorCheckLabel = document.querySelector('.p2-check-minor');
+  const isMinorCheck = document.getElementById('isMinorCheck');
+  const minorAuthBlock = document.getElementById('minorAuthBlock');
+  const guardianNameInput = document.getElementById('guardianName');
+  const guardianIdInput = document.getElementById('guardianId');
+  const isLaser = select && select.value === 'Depilação a Laser Díodo';
+
+  if (minorCheckLabel) minorCheckLabel.hidden = isLaser;
+  if (isLaser) {
+    if (isMinorCheck) isMinorCheck.checked = false;
+    if (minorAuthBlock) minorAuthBlock.hidden = true;
+    if (guardianNameInput) guardianNameInput.required = false;
+    if (guardianIdInput) guardianIdInput.required = false;
+  }
+}
+
 function openTrialModal(interest) {
   const modal = document.getElementById('trialModal');
   const select = document.getElementById('trialInterest');
@@ -160,6 +178,7 @@ function openTrialModal(interest) {
     }
     select.value = interest;
   }
+  updateMinorOptionVisibility();
   modal.hidden = false;
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
@@ -258,6 +277,11 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
     const guardianIdInput = document.getElementById('guardianId');
     const openAuthDocLink = document.getElementById('openAuthDocLink');
 
+    const interestSelect = document.getElementById('trialInterest');
+    if (interestSelect) {
+      interestSelect.addEventListener('change', updateMinorOptionVisibility);
+    }
+
     if (isMinorCheck && minorAuthBlock) {
       isMinorCheck.addEventListener('change', () => {
         const isMinor = isMinorCheck.checked;
@@ -296,6 +320,7 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
       `;
         form.reset();
         if (minorAuthBlock) minorAuthBlock.hidden = true;
+        updateMinorOptionVisibility();
       });
     }
 

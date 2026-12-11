@@ -829,6 +829,10 @@ a {
   cursor: pointer;
 }
 
+.p2-check-minor[hidden] {
+  display: none;
+}
+
 .p2-check-minor input {
   width: auto;
   margin-top: 2px;
