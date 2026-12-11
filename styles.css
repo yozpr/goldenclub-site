@@ -19,6 +19,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  overflow-x: hidden;
 }
 
 body {
@@ -26,6 +28,13 @@ body {
   color: var(--ink);
   background: var(--dark);
   line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(241, 189, 21, 0.2);
+}
+
+body.modal-open {
+  overflow: hidden;
 }
 
 a {
@@ -45,7 +54,9 @@ a {
   left: 0;
   right: 0;
   z-index: 60;
+  padding-top: env(safe-area-inset-top);
   background: rgba(17, 17, 17, 0.86);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-dark);
   transition: background 0.25s var(--ease);
@@ -168,6 +179,7 @@ a {
 .p2-hero {
   position: relative;
   min-height: 88vh;
+  min-height: 88svh;
   display: flex;
   align-items: center;
   padding: 120px 0 80px;
@@ -715,7 +727,7 @@ a {
   z-index: 65;
   background: var(--dark);
   border-top: 2px solid var(--gold);
-  padding: 10px 14px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
   gap: 10px;
 }
 
@@ -742,6 +754,10 @@ a {
 
 .p2-modal {
   width: min(460px, 100%);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--dark-2);
   color: #fff;
   border: 2px solid var(--gold);
@@ -774,8 +790,10 @@ a {
   padding: 12px;
   background: var(--dark);
   border: 1px solid var(--border-dark);
+  border-radius: 0;
   color: #fff;
   font-family: inherit;
+  font-size: 16px;
 }
 
 .p2-modal-close {
@@ -864,10 +882,20 @@ a {
     top: 74px;
     left: 0;
     right: 0;
+    max-height: calc(100dvh - 74px);
+    overflow-y: auto;
     background: var(--dark);
+    border-bottom: 1px solid var(--border-dark);
     flex-direction: column;
     padding: 20px;
     align-items: stretch;
+  }
+
+  .p2-nav a,
+  .p2-nav .p2-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .p2-nav.open {
@@ -888,6 +916,20 @@ a {
   }
 
   body {
-    padding-bottom: 66px;
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

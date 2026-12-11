@@ -130,10 +130,26 @@ function renderSchedule() {
   el.querySelectorAll('.try-btn').forEach((b) => b.addEventListener('click', () => openTrialModal(b.dataset.interest)));
 }
 
+function closeMobileNav() {
+  const toggle = document.getElementById('navToggle');
+  const nav = document.getElementById('mainNav');
+  if (nav) nav.classList.remove('open');
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
+}
+
+function closeTrialModal() {
+  const modal = document.getElementById('trialModal');
+  if (!modal) return;
+  modal.hidden = true;
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+}
+
 function openTrialModal(interest) {
   const modal = document.getElementById('trialModal');
   const select = document.getElementById('trialInterest');
   const fb = document.getElementById('trialFeedback');
+  closeMobileNav();
   if (fb) fb.innerHTML = '';
   if (interest && select) {
     if (!Array.from(select.options).some((o) => o.value === interest)) {
@@ -146,6 +162,7 @@ function openTrialModal(interest) {
   }
   modal.hidden = false;
   modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
 }
 
 function buildContactLinks(name, phone, email, interest, minorInfo = '') {
@@ -180,7 +197,21 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
 
     const toggle = document.getElementById('navToggle');
     const nav = document.getElementById('mainNav');
-    if (toggle && nav) toggle.addEventListener('click', () => nav.classList.toggle('open'));
+    if (toggle && nav) {
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+      nav.querySelectorAll('a, button').forEach((item) => {
+        item.addEventListener('click', closeMobileNav);
+      });
+      document.addEventListener('click', (e) => {
+        if (nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+          closeMobileNav();
+        }
+      });
+    }
 
     document.querySelectorAll('#modalityFilters .p2-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -212,8 +243,14 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
     document.querySelectorAll('.open-trial-btn').forEach((btn) => btn.addEventListener('click', () => openTrialModal(btn.dataset.interest)));
     const modal = document.getElementById('trialModal');
     const closeBtn = document.getElementById('closeModalBtn');
-    if (closeBtn) closeBtn.addEventListener('click', () => { modal.hidden = true; });
-    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+    if (closeBtn) closeBtn.addEventListener('click', closeTrialModal);
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeTrialModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeTrialModal();
+        closeMobileNav();
+      }
+    });
 
     const isMinorCheck = document.getElementById('isMinorCheck');
     const minorAuthBlock = document.getElementById('minorAuthBlock');

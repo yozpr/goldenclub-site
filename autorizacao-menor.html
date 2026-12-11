@@ -2,8 +2,11 @@
 <html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
   <title>Autorização para Menor — 1 Dia Grátis | Golden Club Ílhavo</title>
+  <link rel="icon" type="image/png" href="assets/logo-gold.png" />
+  <link rel="apple-touch-icon" href="assets/logo-gold.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;display=swap" rel="stylesheet" />
@@ -256,6 +259,12 @@
       .sheet {
         padding: 22px 18px;
       }
+      input[type="text"],
+      input[type="date"],
+      input[type="tel"],
+      input[type="email"] {
+        font-size: 16px;
+      }
       .fields-grid,
       .signature-area {
         grid-template-columns: 1fr;
@@ -409,17 +418,22 @@
     const ctx = canvas.getContext('2d');
     let drawing = false;
 
+    let lastCanvasWidth = 0;
+
     function resizeCanvas() {
-      const ratio = Math.max(window.devicePixelRatio || 1, 1);
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width || rect.width === lastCanvasWidth) return;
+      lastCanvasWidth = rect.width;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
       canvas.width = rect.width * ratio;
       canvas.height = rect.height * ratio;
-      ctx.scale(ratio, ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#111111';
     }
     resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
 
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
