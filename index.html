@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261214" />
 
     <script type="application/ld+json">
   {
@@ -98,13 +98,17 @@
         <!-- Promo & Highlight Split Banners -->
         <section class="p2-promos" id="destaques">
             <div class="p2-promo-grid">
-                <article class="p2-promo-card p2-promo-dark">
-                    <span class="p2-tag">SEM COMPROMISSO</span>
-                    <h2>OFERTA 1 DIA GRÁTIS</h2>
-                    <p>Válido apenas para ginásio e aulas de grupo em sala. Não inclui SPA (piscina, banho turco, sauna
-                        e hidromassagem).</p>
-                    <button class="p2-btn p2-btn-gold open-trial-btn"
-                        data-interest="Passe 1 Dia Grátis (Ginásio)">COMEÇAR HOJE →</button>
+                <article class="p2-promo-card p2-promo-img">
+                    <img src="assets/oferta-dia-gratis.jpg" alt="Zona de cardio e musculação Golden Club" loading="lazy" />
+                    <div class="p2-promo-overlay"></div>
+                    <div class="p2-promo-body">
+                        <span class="p2-tag">SEM COMPROMISSO</span>
+                        <h2>OFERTA 1 DIA GRÁTIS</h2>
+                        <p>Válido apenas para ginásio e aulas de grupo em sala. Não inclui SPA (piscina, banho turco,
+                            sauna e hidromassagem).</p>
+                        <button class="p2-btn p2-btn-gold open-trial-btn"
+                            data-interest="Passe 1 Dia Grátis (Ginásio)">COMEÇAR HOJE →</button>
+                    </div>
                 </article>
 
                 <article class="p2-promo-card p2-promo-img">
@@ -164,17 +168,7 @@
 
                 <div class="p2-highlights-grid">
                     <article class="p2-highlight-card">
-                        <span class="p2-tag">ESTÉTICA AVANÇADA · NÃO-SÓCIOS</span>
-                        <h3>DEPILAÇÃO A LASER DÍODO</h3>
-                        <p>Método eficaz, seguro e duradouro para eliminar os pelos de forma progressiva, atuando
-                            diretamente no
-                            folículo piloso.</p>
-                        <button class="p2-btn p2-btn-gold p2-btn-block open-trial-btn"
-                            data-interest="Depilação a Laser Díodo">MARCAR AVALIAÇÃO →</button>
-                    </article>
-
-                    <article class="p2-highlight-card">
-                        <span class="p2-tag">SAÚDE &amp; RECUPERAÇÃO · NÃO-SÓCIOS</span>
+                        <span class="p2-tag">SAÚDE &amp; RECUPERAÇÃO<br />NÃO-SÓCIOS</span>
                         <h3>FISIOTERAPIA</h3>
                         <p>Acompanhamento clínico em gabinete dedicado para recuperação de lesões, alívio de dores e
                             correção postural.</p>
@@ -183,7 +177,7 @@
                     </article>
 
                     <article class="p2-highlight-card">
-                        <span class="p2-tag">ALIMENTAÇÃO &amp; SAÚDE · NÃO-SÓCIOS</span>
+                        <span class="p2-tag">ALIMENTAÇÃO &amp; SAÚDE<br />SÓCIOS E NÃO-SÓCIOS</span>
                         <h3>NUTRIÇÃO</h3>
                         <p>Consultas personalizadas em gabinete dedicado com planos alimentares ajustados aos seus
                             objetivos e treino.</p>
@@ -194,12 +188,20 @@
                     <article class="p2-highlight-card">
                         <span class="p2-tag">PISCINA INTERIOR AQUECIDA</span>
                         <h3>ESCOLA DE NATAÇÃO</h3>
-                        <p>Turmas para Bebés (6–48m, 32€), Infantil (desde 30€) e Adultos (desde 20€ sócios / 30€ não
-                            sócios). Aula
-                            experimental grátis.</p>
+                        <p>Turmas para Bebés (6–48m, 32€), Infantil (desde 30€). Natação Adultos (Serviço PT).<br />Aula experimental grátis.</p>
                         <button class="p2-btn p2-btn-gold p2-btn-block open-trial-btn"
                             data-interest="Escola de Natação">MARCAR AULA
                             EXPERIMENTAL →</button>
+                    </article>
+
+                    <article class="p2-highlight-card">
+                        <span class="p2-tag">ESTÉTICA AVANÇADA<br />NÃO-SÓCIOS</span>
+                        <h3>DEPILAÇÃO A LASER DÍODO</h3>
+                        <p>Método eficaz, seguro e duradouro para eliminar os pelos de forma progressiva, atuando
+                            diretamente no
+                            folículo piloso.</p>
+                        <button class="p2-btn p2-btn-gold p2-btn-block open-trial-btn"
+                            data-interest="Depilação a Laser Díodo">MARCAR AVALIAÇÃO →</button>
                     </article>
                 </div>
             </div>
@@ -215,66 +217,90 @@
 
                 <div class="p2-services-grid">
                     <figure class="p2-service-tile">
-                        <img src="assets/ginasio-cardio.jpg" alt="Cardiofitness Golden Club" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Cardio e Musculação">
+                            <img src="assets/cardio-musculacao-2.jpg" alt="Sala de Musculação Golden Club" loading="lazy" />
+                            <img src="assets/cardio-musculacao-3.jpg" alt="Zona Cardio Golden Club" loading="lazy" />
+                            <img src="assets/cardio-musculacao-1.jpg" alt="Zona de Peso Livre Golden Club" loading="lazy" />
+                            <img src="assets/cardio-musculacao-5.jpg" alt="Máquinas de Musculação Golden Club" loading="lazy" />
+                            <img src="assets/cardio-musculacao-6.jpg" alt="Zona Funcional AirBike e Remo Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
                             <strong>CARDIO &amp; MUSCULAÇÃO</strong>
-                            <span>Equipamentos computorizados e pesos livres</span>
+                            <span>Equipamentos computorizados, máquinas e pesos livres</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/estudio-aulas.jpg" alt="Estúdio de aulas de grupo" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Aulas de Grupo">
+                            <img src="assets/aulas-grupo-3.jpg" alt="Estúdio de aulas de grupo Golden Club" loading="lazy" />
+                            <img src="assets/aulas-grupo-6.jpg" alt="Estúdio de treino funcional e Pump Golden Club" loading="lazy" />
+                            <img src="assets/aulas-grupo-1.jpg" alt="Estúdio de Cycling Golden Club" loading="lazy" />
+                            <img src="assets/aulas-grupo-5.jpg" alt="Estúdio de Cycling iluminação azul Golden Club" loading="lazy" />
+                            <img src="assets/aulas-grupo-2.jpg" alt="Sala de Cycling Golden Club" loading="lazy" />
+                            <img src="assets/aulas-grupo-4.jpg" alt="Bicicletas de Cycling Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
                             <strong>AULAS DE GRUPO</strong>
                             <span>Cycling, Golden Fit, Pilates, GAP, Zumba &amp; HIIT</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/piscina-relax.jpg" alt="Piscina interior e natação" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Banho Turco e Sauna">
+                            <img src="assets/banho-turco.jpg" alt="Banho Turco Golden Club" loading="lazy" />
+                            <img src="assets/sauna.jpg" alt="Sauna Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
-                            <strong>PISCINA &amp; NATAÇÃO</strong>
-                            <span>Hidroginástica, natação bebés, infantil e adultos</span>
+                            <strong>BANHO TURCO E SAUNA</strong>
+                            <span>Vapor relaxante, calor seco e recuperação muscular</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/banho-turco.jpg" alt="Banho Turco Golden Club" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Piscina e Jacuzzi">
+                            <img src="assets/piscina-relax.jpg" alt="Piscina interior e natação" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi.jpg" alt="Piscina interior e jacuzzi Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-1.jpg" alt="Piscina interior Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-2.jpg" alt="Vista frontal piscina e jacuzzi Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-3.jpg" alt="Piscina, jacuzzi e espreguiçadeiras Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-4.jpg" alt="Jacuzzi Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-5.jpg" alt="Zona de relaxamento e jacuzzi Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-6.jpg" alt="Acesso à piscina interior Golden Club" loading="lazy" />
+                            <img src="assets/piscina-jacuzzi-7.jpg" alt="Perspetiva geral piscina Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
-                            <strong>BANHO TURCO</strong>
-                            <span>Vapor relaxante com cromoterapia</span>
+                            <strong>PISCINA E JACUZZI</strong>
+                            <span>Hidroginástica, natação, hidromassagem e bem-estar</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/sauna.jpg" alt="Sauna Golden Club" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Gabinete Fisioterapia e Nutrição">
+                            <img src="assets/gabinete-fisioterapia.jpg" alt="Gabinete de Fisioterapia Golden Club" loading="lazy" />
+                            <img src="assets/gabinete-saude.jpg" alt="Gabinete de Nutrição e Saúde Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
-                            <strong>SAUNA &amp; JACUZZI</strong>
-                            <span>Recuperação muscular e bem-estar</span>
+                            <strong>GABINETE FISIOTERAPIA E NUTRIÇÃO</strong>
+                            <span>Fisioterapia, massagens, nutrição e estética</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/gabinete-saude.jpg" alt="Gabinete clínico Golden Club" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Receção e Balneários Golden Club">
+                            <img src="assets/rececao.jpg" alt="Receção Golden Club Ílhavo" loading="lazy" />
+                            <img src="assets/balnearios.jpg" alt="Balneários Golden Club" loading="lazy" />
+                        </div>
                         <figcaption>
-                            <strong>SAÚDE &amp; ESTÉTICA</strong>
-                            <span>Fisioterapia, nutrição e laser díodo</span>
+                            <strong>RECEÇÃO &amp; BALNEÁRIOS</strong>
+                            <span>Atendimento personalizado, cacifos privados e conforto</span>
                         </figcaption>
                     </figure>
                     <figure class="p2-service-tile">
-                        <img src="assets/peso-livre.jpg" alt="Zona de peso livre Golden Club" loading="lazy" />
+                        <div class="p2-tile-slider" aria-label="Galeria Sala de Massagens Golden Club">
+                            <img src="assets/sala-massagens-1.jpg" alt="Sala de Massagens Golden Club" loading="lazy" />
+                            <img src="assets/sala-massagens-2.jpg" alt="Zona de relaxamento Sala de Massagens" loading="lazy" />
+                            <img src="assets/sala-massagens-3.jpg" alt="Ambiente SPA Sala de Massagens" loading="lazy" />
+                            <img src="assets/sala-massagens-4.jpg" alt="Decoração zen Sala de Massagens" loading="lazy" />
+                            <img src="assets/sala-massagens-5.jpg" alt="Detalhes SPA Sala de Massagens" loading="lazy" />
+                        </div>
                         <figcaption>
-                            <strong>PESO LIVRE</strong>
-                            <span>Rack, multipower, halteres e bancos de força</span>
-                        </figcaption>
-                    </figure>
-                    <figure class="p2-service-tile">
-                        <img src="assets/estudio-funcional.jpg" alt="Estúdio 2 e treino funcional Golden Club" loading="lazy" />
-                        <figcaption>
-                            <strong>ESTÚDIO 2 &amp; FUNCIONAL</strong>
-                            <span>AirBike, remo Concept2 e treino funcional</span>
-                        </figcaption>
-                    </figure>
-                    <figure class="p2-service-tile">
-                        <img src="assets/balnearios.jpg" alt="Balneários Golden Club" loading="lazy" />
-                        <figcaption>
-                            <strong>BALNEÁRIOS</strong>
-                            <span>Cacifos privados e zona de conforto</span>
+                            <strong>SALA DE MASSAGENS</strong>
+                            <span>Massagens de relaxamento, terapêuticas e rituais SPA</span>
                         </figcaption>
                     </figure>
                 </div>
@@ -551,7 +577,7 @@
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=20261214"></script>
 </body>
 
 </html>

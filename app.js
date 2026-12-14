@@ -336,4 +336,125 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
 
     renderModalities();
     renderSchedule();
+    initServiceSliders();
   });
+
+  function initServiceSliders() {
+    document.querySelectorAll('.p2-service-tile').forEach((tile) => {
+      const slider = tile.querySelector('.p2-tile-slider');
+      if (!slider) return;
+      const slides = slider.querySelectorAll('img');
+      if (slides.length <= 1) return;
+
+      let currentIndex = 0;
+      let autoTimer = null;
+      let isPaused = false;
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'p2-tile-nav prev';
+      prevBtn.setAttribute('aria-label', 'Foto anterior');
+      prevBtn.innerHTML = '&#8249;';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'p2-tile-nav next';
+      nextBtn.setAttribute('aria-label', 'Próxima foto');
+      nextBtn.innerHTML = '&#8250;';
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'p2-tile-dots';
+      const dots = Array.from(slides, (_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `p2-tile-dot${idx === 0 ? ' active' : ''}`;
+        dot.setAttribute('aria-label', `Ver foto ${idx + 1}`);
+        dot.addEventListener('click', () => goTo(idx));
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      tile.appendChild(prevBtn);
+      tile.appendChild(nextBtn);
+      tile.appendChild(dotsWrap);
+
+      function updateDots(index) {
+        currentIndex = index;
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      }
+
+      function goTo(index) {
+        const target = (index + slides.length) % slides.length;
+        slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' });
+        updateDots(target);
+      }
+
+      function startAuto() {
+        stopAuto();
+        autoTimer = setInterval(() => {
+          if (!isPaused) goTo(currentIndex + 1);
+        }, 4000);
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+      }
+
+      prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+      slider.addEventListener('scroll', () => {
+        const width = slider.clientWidth;
+        if (!width) return;
+        const idx = Math.round(slider.scrollLeft / width);
+        if (idx !== currentIndex && idx >= 0 && idx < slides.length) {
+          updateDots(idx);
+        }
+      }, { passive: true });
+
+      // Mouse drag to slide
+      let isDragging = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      slider.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        isDragging = true;
+        isPaused = true;
+        startX = e.clientX;
+        startScrollLeft = slider.scrollLeft;
+        slider.classList.add('is-dragging');
+        slider.setPointerCapture(e.pointerId);
+      });
+
+      slider.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        slider.scrollLeft = startScrollLeft - dx;
+      });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        slider.classList.remove('is-dragging');
+        const width = slider.clientWidth;
+        if (width) goTo(Math.round(slider.scrollLeft / width));
+        isPaused = false;
+      }
+
+      slider.addEventListener('pointerup', endDrag);
+      slider.addEventListener('pointercancel', endDrag);
+
+      tile.addEventListener('mouseenter', () => { isPaused = true; });
+      tile.addEventListener('mouseleave', () => { isPaused = false; });
+      tile.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
+      tile.addEventListener('touchend', () => {
+        setTimeout(() => { isPaused = false; }, 3000);
+      }, { passive: true });
+
+      startAuto();
+    });
+  }
