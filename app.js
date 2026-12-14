@@ -8,6 +8,8 @@ const MODALITIES_DATA = [
   { name: 'GAP & Booty', cat: 'Aulas de Grupo', intensity: 'Moderada / Alta', duration: '30 / 45 min', desc: 'Focado em Glúteos, Abdominais e Pernas com cargas ajustáveis.' },
   { name: 'HIIT / HIIT Cardio', cat: 'Aulas de Grupo', intensity: 'Alta', duration: '30 min', desc: 'Treino intervalado de alta intensidade para redução de gordura corporal.' },
   { name: 'Zumba / Dança', cat: 'Aulas de Grupo', intensity: 'Baixa / Moderada', duration: '45 min', desc: 'Dança fitness com benefícios cardiovasculares e tonificação total.' },
+  { name: 'Activation', cat: 'Aulas de Grupo', intensity: 'Baixa / Moderada', duration: '30 min', desc: 'Treino dinâmico de baixo impacto com bandas elásticas, halteres e peso corporal para força, estabilidade e mobilidade articular.' },
+  { name: 'Activation', cat: 'Aulas de Grupo', intensity: 'Baixa / Moderada', duration: '30 min', desc: 'Treino dinâmico de baixo impacto com bandas elásticas, halteres e peso corporal para força, estabilidade e mobilidade articular.' },
   { name: 'Balance', cat: 'Holísticas', intensity: 'Baixa', duration: '45 min', desc: 'Alongamentos dinâmicos baseados em Yoga, Tai-Chi e Pilates.' },
   { name: 'Mobilidade & Flow Move', cat: 'Holísticas', intensity: 'Baixa / Moderada', duration: '30 min', desc: 'Amplitude articular, flexibilidade e movimentos fluidos sem restrições.' },
   { name: 'Método DeRose', cat: 'Holísticas', intensity: 'Baixa', duration: '45 min', desc: 'SwáSthya Yôga, reeducação respiratória e técnicas psicofísicas.' },
