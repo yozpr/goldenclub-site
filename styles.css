@@ -608,6 +608,13 @@ a {
   font-weight: 900;
 }
 
+.p2-plan-schedule {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d4d4d4;
+  margin-top: -8px;
+}
+
 .p2-price {
   font-size: 2rem;
   font-weight: 900;
