@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261214" />
+    <link rel="stylesheet" href="styles.css?v=20261217" />
 
     <script type="application/ld+json">
   {
@@ -51,6 +51,13 @@
 <body id="topo">
     <!-- Header -->
     <header class="p2-header">
+        <!-- Dynamic Top Announcement Banner (managed via Backoffice) -->
+        <div id="dynamicPromoBanner" class="p2-announce-bar" hidden>
+            <div class="p2-container p2-announce-inner">
+                <span id="dynamicPromoBannerText"></span>
+                <button type="button" id="dynamicPromoBannerBtn" class="p2-announce-btn open-trial-btn"></button>
+            </div>
+        </div>
         <div class="p2-container p2-header-inner">
             <a href="#topo" class="p2-brand" aria-label="Golden Club Ílhavo — Voltar ao topo">
                 <img src="assets/logo-gold.png" alt="Golden Club Healthclub &amp; SPA" class="p2-logo" />
@@ -136,7 +143,7 @@
             </div>
         </section>
 
-        <!-- Promo Video Showcase -->
+        <!-- Promo Video Showcase (managed via Backoffice as Campanha em Destaque) -->
         <section class="p2-section p2-section-dark p2-video-promo" id="campanha-promo">
             <div class="p2-container p2-video-grid">
                 <div class="p2-video-copy">
@@ -362,7 +369,7 @@
                     <span><strong>Horário:</strong> Seg–Sex 08h00–21h30 (13h–14h almoço) · Sáb 09h00–19h00 (13h–15h
                         almoço) ·
                         Feriados 09h00–13h00</span>
-                    <a href="assets/horario-2026.jpg" target="_blank" rel="noopener noreferrer">Ver mapa semanal
+                    <a id="scheduleMapLink" href="assets/horario-2026.jpg" target="_blank" rel="noopener noreferrer">Ver mapa semanal
                         completo →</a>
                 </div>
             </div>
@@ -578,7 +585,9 @@
         </div>
     </div>
 
-    <script src="app.js?v=20261214"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=20261217"></script>
+    <script src="app.js?v=20261217"></script>
 </body>
 
 </html>

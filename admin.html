@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Backoffice · Golden Club Ílhavo</title>
+    <link rel="icon" type="image/png" href="assets/logo-gold.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css?v=20261217" />
+</head>
+
+<body>
+    <header class="adm-header">
+        <div class="adm-container adm-header-inner">
+            <div class="adm-brand">
+                <img src="assets/logo-gold.png" alt="Golden Club" class="adm-logo" />
+                <div>
+                    <span class="adm-badge">BACKOFFICE</span>
+                    <h1>Gestão do Site</h1>
+                </div>
+            </div>
+            <div class="adm-header-actions">
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-outline">Ver Site
+                    ↗</a>
+                <button type="button" id="logoutBtn" class="adm-btn adm-btn-danger" hidden>Terminar Sessão</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="adm-container adm-main">
+        <!-- Setup Warning -->
+        <section id="configWarning" class="adm-card adm-warning" hidden>
+            <h2>Configuração Supabase pendente</h2>
+            <p>Para ativar o backoffice, preencha o <code>url</code> e a <code>anonKey</code> no ficheiro
+                <code>supabase-config.js</code> e execute o script <code>supabase-setup.sql</code> no SQL Editor do
+                Supabase.</p>
+        </section>
+
+        <!-- Login Panel -->
+        <section id="loginView" class="adm-login-wrap">
+            <div class="adm-card adm-login-card">
+                <span class="adm-eyebrow">ACESSO RESERVADO</span>
+                <h2>Iniciar Sessão</h2>
+                <p class="adm-muted">Entre com o e-mail e palavra-passe de administrador criados no Supabase Auth.</p>
+                <form id="loginForm" class="adm-form">
+                    <label>
+                        <span>E-mail</span>
+                        <input type="email" id="loginEmail" required autocomplete="username"
+                            placeholder="geral@goldenclub.pt" />
+                    </label>
+                    <label>
+                        <span>Palavra-passe</span>
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            placeholder="••••••••" />
+                    </label>
+                    <button type="submit" class="adm-btn adm-btn-gold adm-btn-block" id="loginSubmitBtn">Entrar no
+                        Backoffice</button>
+                    <p id="loginError" class="adm-error" role="alert"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Authenticated Dashboard -->
+        <section id="dashboardView" hidden>
+            <div class="adm-topbar">
+                <div class="adm-tabs" role="tablist">
+                    <button type="button" class="adm-tab active" data-tab="promos" role="tab"
+                        aria-selected="true">Promoções &amp; Destaques</button>
+                    <button type="button" class="adm-tab" data-tab="schedule" role="tab" aria-selected="false">Mapa de
+                        Aulas</button>
+                </div>
+                <span id="userEmailBadge" class="adm-user-email"></span>
+            </div>
+
+            <div id="statusToast" class="adm-toast" hidden role="status" aria-live="polite"></div>
+
+            <!-- TAB: PROMOTIONS -->
+            <div id="tab-promos" class="adm-tab-panel">
+                <!-- Top Announcement Banner -->
+                <div class="adm-card">
+                    <div class="adm-card-head">
+                        <div>
+                            <span class="adm-eyebrow">FAIXA NO TOPO DO SITE</span>
+                            <h2>Aviso / Promoção Rápida</h2>
+                        </div>
+                        <label class="adm-switch">
+                            <input type="checkbox" id="bannerActive" />
+                            <span>Ativar no site</span>
+                        </label>
+                    </div>
+                    <form id="bannerForm" class="adm-form-grid">
+                        <label class="adm-col-2">
+                            <span>Texto da faixa</span>
+                            <input type="text" id="bannerText"
+                                placeholder="Ex.: Campanha de Primavera · Taxa de inscrição grátis até dia 30!" />
+                        </label>
+                        <label>
+                            <span>Texto do botão</span>
+                            <input type="text" id="bannerCtaLabel" placeholder="Ex.: Aproveitar →" />
+                        </label>
+                        <label>
+                            <span>Assunto (ao clicar no botão)</span>
+                            <input type="text" id="bannerCtaInterest" placeholder="Ex.: Campanha de Primavera" />
+                        </label>
+                        <div class="adm-form-actions adm-col-2">
+                            <button type="submit" class="adm-btn adm-btn-gold">Guardar Faixa</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Promotion Cards -->
+                <div class="adm-grid-2">
+                    <div class="adm-card">
+                        <div class="adm-card-head">
+                            <div>
+                                <span class="adm-eyebrow">CAMPANHA EM DESTAQUE NO SITE</span>
+                                <h2 id="promoFormTitle">Nova Campanha / Promoção</h2>
+                            </div>
+                            <button type="button" id="cancelPromoEditBtn" class="adm-btn adm-btn-sm adm-btn-outline"
+                                hidden>Cancelar edição</button>
+                        </div>
+                        <form id="promoForm" class="adm-form">
+                            <input type="hidden" id="promoId" />
+                            <div class="adm-form-grid">
+                                <label>
+                                    <span>Etiqueta (ex.: CAMPANHA EM DESTAQUE)</span>
+                                    <input type="text" id="promoTag" required value="CAMPANHA EM DESTAQUE"
+                                        placeholder="CAMPANHA EM DESTAQUE" />
+                                </label>
+                                <label>
+                                    <span>Ordem</span>
+                                    <input type="number" id="promoOrder" value="0" min="0" />
+                                </label>
+                            </div>
+                            <label>
+                                <span>Título</span>
+                                <input type="text" id="promoTitle" required
+                                    placeholder="Ex.: INSCRIÇÃO GRÁTIS EM ABRIL" />
+                            </label>
+                            <label>
+                                <span>Descrição</span>
+                                <textarea id="promoDesc" rows="3" required
+                                    placeholder="Detalhes da promoção, condições e validade..."></textarea>
+                            </label>
+                            <div class="adm-form-grid">
+                                <label>
+                                    <span>Texto do botão</span>
+                                    <input type="text" id="promoCtaLabel" value="SABER MAIS →" required />
+                                </label>
+                                <label>
+                                    <span>Ação do botão</span>
+                                    <select id="promoCtaAction">
+                                        <option value="modal">Abrir janela de contacto / WhatsApp</option>
+                                        <option value="link">Abrir link externo / secção</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="adm-form-grid">
+                                <label id="promoInterestWrap">
+                                    <span>Assunto no WhatsApp / Modal</span>
+                                    <input type="text" id="promoCtaInterest"
+                                        placeholder="Ex.: Promoção Inscrição Grátis" />
+                                </label>
+                                <label id="promoUrlWrap" hidden>
+                                    <span>URL do link</span>
+                                    <input type="url" id="promoCtaUrl" placeholder="https://..." />
+                                </label>
+                            </div>
+                            <div class="adm-form-grid">
+                                <label>
+                                    <span>Data início (opcional)</span>
+                                    <input type="date" id="promoStartsAt" />
+                                </label>
+                                <label>
+                                    <span>Data fim (opcional)</span>
+                                    <input type="date" id="promoEndsAt" />
+                                </label>
+                            </div>
+                            <label>
+                                <span>Imagem ou Vídeo (carregar ficheiro)</span>
+                                <input type="file" id="promoImageFile" accept="image/*,video/*" />
+                            </label>
+                            <label>
+                                <span>Ou URL da imagem / vídeo</span>
+                                <input type="text" id="promoImageUrl" placeholder="assets/promo-novembro-26.mp4 ou https://..." />
+                            </label>
+                            <label class="adm-switch">
+                                <input type="checkbox" id="promoActive" checked />
+                                <span>Promoção visível no site</span>
+                            </label>
+                            <button type="submit" class="adm-btn adm-btn-gold adm-btn-block" id="savePromoBtn">Guardar
+                                Promoção</button>
+                        </form>
+                    </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-head">
+                            <div>
+                                <span class="adm-eyebrow">LISTA DE PROMOÇÕES</span>
+                                <h2>Promoções Guardadas</h2>
+                            </div>
+                            <button type="button" id="refreshPromosBtn"
+                                class="adm-btn adm-btn-sm adm-btn-outline">Atualizar</button>
+                        </div>
+                        <div id="promosList" class="adm-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: SCHEDULE -->
+            <div id="tab-schedule" class="adm-tab-panel" hidden>
+                <!-- Weekly Schedule Image Upload -->
+                <div class="adm-card">
+                    <div class="adm-card-head">
+                        <div>
+                            <span class="adm-eyebrow">FOLHA DO MAPA SEMANAL (JPG OU PDF)</span>
+                            <h2>Ficheiro "Ver mapa semanal completo"</h2>
+                        </div>
+                        <a id="currentScheduleImgLink" href="assets/horario-2026.jpg" target="_blank"
+                            rel="noopener noreferrer" class="adm-btn adm-btn-sm adm-btn-outline">Ver ficheiro atual ↗</a>
+                    </div>
+                    <form id="scheduleImageForm" class="adm-form-grid">
+                        <label>
+                            <span>Carregar nova folha do horário (JPG, PNG ou PDF)</span>
+                            <input type="file" id="scheduleImageFile" accept="image/*,.pdf,application/pdf" />
+                        </label>
+                        <label>
+                            <span>Texto do link no site</span>
+                            <input type="text" id="scheduleImageLabel"
+                                value="Ver mapa semanal completo →" />
+                        </label>
+                        <div class="adm-form-actions adm-col-2">
+                            <button type="submit" class="adm-btn adm-btn-gold">Atualizar Folha do Mapa</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="adm-grid-2">
+                    <div class="adm-card">
+                        <div class="adm-card-head">
+                            <div>
+                                <span class="adm-eyebrow">ADICIONAR OU EDITAR</span>
+                                <h2 id="classFormTitle">Nova Aula</h2>
+                            </div>
+                            <button type="button" id="cancelClassEditBtn" class="adm-btn adm-btn-sm adm-btn-outline"
+                                hidden>Cancelar edição</button>
+                        </div>
+                        <form id="classForm" class="adm-form">
+                            <input type="hidden" id="classId" />
+                            <div class="adm-form-grid">
+                                <label>
+                                    <span>Dia da semana</span>
+                                    <select id="classDay" required>
+                                        <option value="Segunda">Segunda</option>
+                                        <option value="Terça">Terça</option>
+                                        <option value="Quarta">Quarta</option>
+                                        <option value="Quinta">Quinta</option>
+                                        <option value="Sexta">Sexta</option>
+                                        <option value="Sábado">Sábado</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>Hora (ex.: 18:30)</span>
+                                    <input type="time" id="classTime" required />
+                                </label>
+                            </div>
+                            <label>
+                                <span>Nome da aula</span>
+                                <input type="text" id="className" required placeholder="Ex.: Cycling, Pilates, Hidro..." />
+                            </label>
+                            <div class="adm-form-grid">
+                                <label>
+                                    <span>Categoria</span>
+                                    <select id="classCategory" required>
+                                        <option value="Água">Água</option>
+                                        <option value="Cardio">Cardio</option>
+                                        <option value="Resistência / Força">Resistência / Força</option>
+                                        <option value="Corpo & Mente">Corpo &amp; Mente</option>
+                                        <option value="Extreme">Extreme</option>
+                                        <option value="Fun">Fun</option>
+                                        <option value="Ensino">Ensino</option>
+                                        <option value="Aula particular">Aula particular</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>Duração</span>
+                                    <input type="text" id="classDuration" required value="45 min"
+                                        placeholder="Ex.: 45 min" />
+                                </label>
+                            </div>
+                            <label>
+                                <span>Instrutor</span>
+                                <input type="text" id="classInstructor" required
+                                    placeholder="Ex.: Cris Frazão (CF)" />
+                            </label>
+                            <label class="adm-switch">
+                                <input type="checkbox" id="classActive" checked />
+                                <span>Aula ativa no horário</span>
+                            </label>
+                            <button type="submit" class="adm-btn adm-btn-gold adm-btn-block" id="saveClassBtn">Guardar
+                                Aula</button>
+                        </form>
+                    </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-head">
+                            <div>
+                                <span class="adm-eyebrow">AULAS NA BASE DE DADOS</span>
+                                <h2>Horário Atual</h2>
+                            </div>
+                            <button type="button" id="importDefaultClassesBtn"
+                                class="adm-btn adm-btn-sm adm-btn-outline">Importar horário padrão</button>
+                        </div>
+                        <div class="adm-filter-bar">
+                            <select id="filterClassDay" aria-label="Filtrar por dia">
+                                <option value="Todos">Todos os dias</option>
+                                <option value="Segunda">Segunda</option>
+                                <option value="Terça">Terça</option>
+                                <option value="Quarta">Quarta</option>
+                                <option value="Quinta">Quinta</option>
+                                <option value="Sexta">Sexta</option>
+                                <option value="Sábado">Sábado</option>
+                            </select>
+                            <input type="search" id="filterClassSearch" placeholder="Pesquisar aula ou instrutor..." />
+                        </div>
+                        <div id="classesList" class="adm-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=20261217"></script>
+    <script src="admin.js?v=20261217"></script>
+</body>
+
+</html>

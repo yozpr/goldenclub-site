@@ -18,7 +18,7 @@ const MODALITIES_DATA = [
   { name: 'Cardiofitness & Musculação', cat: 'Individuais', intensity: 'Personalizável', duration: 'Plano individual', desc: 'Equipamentos computorizados, pesos livres e acompanhamento PT.' }
 ];
 
-const CLASSES_DATA = [
+let CLASSES_DATA = [
   { day: 'Segunda', time: '08:30', name: 'Hidro', category: 'Água', duration: '45 min', instructor: 'Cris Frazão (CF)' },
   { day: 'Segunda', time: '09:15', name: 'Hidro', category: 'Água', duration: '45 min', instructor: 'Cris Frazão (CF)' },
   { day: 'Segunda', time: '10:00', name: 'Pilates Clínico', category: 'Aula particular', duration: '45 min', instructor: 'Ricardo Tavares (RT)' },
@@ -336,7 +336,132 @@ function buildContactLinks(name, phone, email, interest, minorInfo = '') {
     renderModalities();
     renderSchedule();
     initServiceSliders();
+    loadDynamicContentFromSupabase();
   });
+
+  function escapeDynamicHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function loadDynamicContentFromSupabase() {
+    const sb = window.getGoldenClubSupabase ? window.getGoldenClubSupabase() : null;
+    if (!sb) return;
+
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+
+      const [settingsRes, promosRes, classesRes] = await Promise.all([
+        sb.from('site_settings').select('*'),
+        sb.from('promotions')
+          .select('*')
+          .eq('active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false }),
+        sb.from('classes')
+          .select('*')
+          .eq('active', true)
+          .order('time', { ascending: true })
+      ]);
+
+      // 1. Settings (Top Banner + Schedule Map Image)
+      if (!settingsRes.error && settingsRes.data) {
+        const settingsMap = {};
+        settingsRes.data.forEach((row) => { settingsMap[row.key] = row.value || {}; });
+
+        const banner = settingsMap.promo_banner;
+        const bannerEl = document.getElementById('dynamicPromoBanner');
+        const bannerTextEl = document.getElementById('dynamicPromoBannerText');
+        const bannerBtnEl = document.getElementById('dynamicPromoBannerBtn');
+        if (banner && banner.active && banner.text && bannerEl && bannerTextEl && bannerBtnEl) {
+          bannerTextEl.textContent = banner.text;
+          bannerBtnEl.textContent = banner.cta_label || 'Saber mais →';
+          bannerBtnEl.dataset.interest = banner.cta_interest || 'Promoção Golden Club';
+          bannerEl.hidden = false;
+        }
+
+        const schedImg = settingsMap.schedule_pdf_image;
+        const schedLink = document.getElementById('scheduleMapLink');
+        if (schedImg && schedImg.url && schedLink) {
+          schedLink.href = schedImg.url;
+          if (schedImg.label) schedLink.textContent = schedImg.label;
+        }
+      }
+
+      // 2. Active Promotions -> render directly in #campanha-promo ("CAMPANHA EM DESTAQUE")
+      if (!promosRes.error && promosRes.data && promosRes.data.length) {
+        const activePromos = promosRes.data.filter((p) => {
+          if (p.starts_at && today < p.starts_at) return false;
+          if (p.ends_at && today > p.ends_at) return false;
+          return true;
+        });
+
+        const section = document.getElementById('campanha-promo');
+        if (activePromos.length && section) {
+          section.innerHTML = activePromos.map((p) => {
+            const mediaUrl = (p.image_url || '').trim();
+            const isVideo = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(mediaUrl);
+            const ctaHtml = p.cta_action === 'link' && p.cta_url
+              ? `<a href="${escapeDynamicHtml(p.cta_url)}" target="_blank" rel="noopener noreferrer" class="p2-btn p2-btn-gold p2-btn-lg">${escapeDynamicHtml(p.cta_label || 'APROVEITAR PROMOÇÃO →')}</a>`
+              : `<button type="button" class="p2-btn p2-btn-gold p2-btn-lg open-trial-btn" data-interest="${escapeDynamicHtml(p.cta_interest || p.title)}">${escapeDynamicHtml(p.cta_label || 'APROVEITAR PROMOÇÃO →')}</button>`;
+
+            let mediaHtml = '';
+            if (mediaUrl && isVideo) {
+              mediaHtml = `
+                <video controls playsinline preload="metadata" poster="assets/ginasio-musculacao.jpg">
+                  <source src="${escapeDynamicHtml(mediaUrl)}" />
+                  O seu navegador não suporta a reprodução de vídeo.
+                </video>
+              `;
+            } else if (mediaUrl) {
+              mediaHtml = `<img src="${escapeDynamicHtml(mediaUrl)}" alt="${escapeDynamicHtml(p.title)}" loading="lazy" />`;
+            } else {
+              mediaHtml = `<img src="assets/ginasio-musculacao.jpg" alt="${escapeDynamicHtml(p.title)}" loading="lazy" />`;
+            }
+
+            return `
+              <div class="p2-container p2-video-grid">
+                <div class="p2-video-copy">
+                  <span class="p2-eyebrow">${escapeDynamicHtml(p.tag || 'CAMPANHA EM DESTAQUE')}</span>
+                  <h2>${escapeDynamicHtml(p.title)}</h2>
+                  <p>${escapeDynamicHtml(p.description)}</p>
+                  <div class="p2-hero-actions">
+                    ${ctaHtml}
+                  </div>
+                </div>
+                <div class="p2-video-frame">
+                  ${mediaHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          section.querySelectorAll('.open-trial-btn').forEach((btn) => {
+            btn.addEventListener('click', () => openTrialModal(btn.dataset.interest || 'Campanha / Promoção Atual'));
+          });
+        }
+      }
+
+      // 3. Live Classes Schedule
+      if (!classesRes.error && classesRes.data && classesRes.data.length) {
+        CLASSES_DATA = classesRes.data.map((c) => ({
+          day: c.day,
+          time: c.time,
+          name: c.name,
+          category: c.category,
+          duration: c.duration,
+          instructor: c.instructor
+        }));
+        renderSchedule();
+      }
+    } catch (err) {
+      // Fallback silencioso para os dados estáticos locais
+      console.warn('Supabase fallback ativo:', err);
+    }
+  }
 
   function initServiceSliders() {
     document.querySelectorAll('.p2-service-tile').forEach((tile) => {
